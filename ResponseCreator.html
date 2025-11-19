@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Pickle Response Creator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Define custom font utilities for better application of Lato */
+        .font-lato {
+            font-family: 'Lato', sans-serif !important;
+        }
+
+        /* New high-contrast, energetic color scheme */
+        body {
+            font-family: 'Lato', sans-serif; /* Updated to Lato */
+            background-color: #0B0C0C; /* Dark Background */
+            color: #F3F3F3; /* Light Text for body (for header/footer) */
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        /* Adjusted card style to use dark colors for contrast */
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5); /* Stronger shadow on dark background */
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        textarea, input[type="text"] {
+            border: 1px solid #0B0C0C; /* Dark Background color as border */
+            border-radius: 8px;
+            /* Padding now applied directly via style attribute on the element */
+            width: 100%;
+            transition: border-color 0.2s;
+            resize: none;
+            color: #0B0C0C; /* Typed text is dark (matching background) against the white box */
+        }
+        /* FIX: Placeholder text color changed to vibrant green (#68F600) for maximum contrast */
+        textarea::placeholder,
+        :-ms-input-placeholder, /* Edge/IE */
+        ::-webkit-input-placeholder, /* Webkit browsers */
+        ::-moz-placeholder { /* Firefox */
+            color: #D5FF02; /* Setting Placeholder color to Electric Yellow-Green for visibility */
+            opacity: 1; 
+        }
+        
+        /* Changed focus color to a vibrant blue */
+        textarea:focus, input[type="text"]:focus {
+            border-color: #2C3AFF; /* Vibrant Blue */
+            outline: none;
+        }
+        /* Primary Button Style */
+        .btn-primary {
+            background-color: #D5FF02; /* Electric Yellow-Green */
+            color: #0B0C0C; /* Dark Text for maximum contrast */
+            padding: 12px 20px; /* Increased padding slightly */
+            border-radius: 8px;
+            font-weight: 700; /* Bold font weight */
+            transition: background-color 0.2s, transform 0.1s;
+            letter-spacing: 0.05em; /* Slightly spaced out text */
+        }
+        .btn-primary:hover {
+            background-color: #68F600; /* Bright Green on hover */
+            transform: translateY(-2px); /* More pronounced hover effect */
+            box-shadow: 0 4px 6px rgba(213, 255, 2, 0.6); /* Shadow matching the button color */
+        }
+        .btn-primary:active {
+            background-color: #0B0C0C; /* Black on active */
+            color: #D5FF02; /* Swap text color back to accent on active */
+            transform: translateY(0);
+        }
+        /* Loader color changed to match the new primary accent color */
+        .loader {
+            border: 4px solid #F3F3F3;
+            border-top: 4px solid #68F600; /* Bright Green */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Citation Link color changed to match the secondary accent color */
+        .citation {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        .citation a {
+            color: #2C3AFF; /* Vibrant Blue */
+            text-decoration: none;
+        }
+        .citation a:hover {
+            text-decoration: underline;
+        }
+        /* Styling for the copy button (UPDATED TO MATCH PRIMARY BUTTON COLORS) */
+        .copy-btn {
+            background-color: #D5FF02; /* Electric Yellow-Green */
+            color: #0B0C0C; /* Dark Text */
+            border: 1px solid #D5FF02;
+            padding: 4px 10px; /* Adjusted size for the small button */
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #68F600; /* Bright Green on hover (same as primary hover background) */
+            color: #0B0C0C;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="text-center py-8">
+        <h1 class="text-3xl font-bold text-white">Design Pickle Response Creator</h1>
+        <p class="text-lg text-gray-300">Generate professional, on-brand replies using existing policies.</p>
+    </header>
+
+    <div class="card">
+        <div class="grid grid-cols-1 gap-6">
+            <div>
+                <label for="incomingEmail" class="block text-sm font-medium mb-2 text-gray-700">
+                    Paste Customer's Incoming Email / Request Here
+                </label>
+                <!-- Typed text color is dark on white background -->
+                <textarea id="incomingEmail" rows="8" placeholder="E.g., 'Hi team, I need to know why this is taking so long. Please provide an update ASAP on the social media graphics and the logo design. I need them by 5 PM MST today.'" class="shadow-inner text-black" style="padding: 40px;"></textarea>
+            </div>
+        </div>
+
+        <button onclick="generateResponse()" id="generateButton" class="w-full mt-6 btn-primary flex items-center justify-center">
+            Generate Draft Response
+        </button>
+        <div id="loadingIndicator" class="hidden mt-4 flex justify-center">
+            <div class="loader"></div>
+            <span class="ml-3 text-sm font-medium text-gray-500">Generating the best on-brand response...</span>
+        </div>
+    </div>
+
+    <div id="outputCard" class="card hidden">
+        
+        <h2 class="text-xl font-bold mb-4 text-gray-800 flex justify-between items-center">
+            Generated Response Draft
+            <!-- Applied copy-btn class to the button -->
+            <button onclick="copyResponse()" class="text-xs rounded-full hover:bg-gray-200 transition copy-btn">
+                Copy to Clipboard
+            </button>
+        </h2>
+        <!-- FIX: Added text-black class to ensure generated output text is dark and readable -->
+        <pre id="responseText" class="whitespace-pre-wrap p-4 bg-gray-50 border border-gray-200 rounded-lg text-lg text-black font-lato"></pre>
+        <div id="citationContainer" class="mt-4 border-t pt-3 border-gray-100">
+            <p class="text-xs font-semibold text-gray-600 mb-2">Sources Referenced:</p>
+            <ul id="sourcesList"></ul>
+        </div>
+        <!-- NEW DISCLAIMER: Added after Sources Referenced -->
+        <div id="disclaimerContainer" class="mt-4 border-t border-gray-200 pt-3">
+            <p class="text-xs font-semibold text-gray-700 italic">Disclaimer: Please make sure to edit your response appropriately.</p>
+        </div>
+    </div>
+
+<div id="errorCard" class="card hidden border-l-4 border-red-500 bg-red-50 text-red-800">
+    <p class="font-semibold">Error:</p>
+    <p id="errorMessage"></p>
+</div>
+</div>
+
+<script type="module">
+    // --- Configuration and Constants ---
+    // API_KEY set to an empty string. The environment must inject the key for external calls.
+    const API_KEY = ""; 
+    
+    // API URL dynamically uses the KEY variable
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
+    
+    const helpCenterLink = 'https://help.designpickle.com/en/';
+
+    const generateButton = document.getElementById('generateButton');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const outputCard = document.getElementById('outputCard');
+    const errorCard = document.getElementById('errorCard');
+    const responseText = document.getElementById('responseText');
+    const sourcesList = document.getElementById('sourcesList');
+    const errorMessage = document.getElementById('errorMessage');
+
+    // Content from the uploaded PDF for in-context grounding
+    const pdfContent = `
+        Design Pickle Canned Responses and Policies for Contextual Grounding:
+        - SETTING & RE-SETTING OF EXPECTATIONS: Covers WIP-Preview Delivery Message, Progress Report, Delayed Estimated Time of Completion. Keywords: estimate, deadline, delay, progress, shift, queue.
+        - CUSTOMER CLARIFICATION / APPROVAL / ATTENTION: Covers Corrupted Files, Missing Files, Vague Details, Approval to Use Adobe Stock. Keywords: approval, missing, corrupt, unclear, clarification, link access.
+        - ONBOARDING / INTRODUCTION: Covers Welcome Messages, Introduce Newly Assigned Creative. Keywords: welcome, creative's name, coordinator, team members.
+        - DESIGN RATIONALE: Covers PADI Method (PRODUCE, ADAPT, DEVELOP, IDEATE). Keywords: rationale, reference, visual direction, brand's style, creative elements.
+        - POLICY / DISCLAIMER: Covers Out of Scope, NDA, Foreign Language Design Disclaimer, Adobe Stock Use Disclosure. Keywords: out of scope, NDA, copyright, font substitution, disclaimer, liability.
+        - PLATFORM / TOOL SUPPORT: Covers Downtime, Can't Upload Files, Inquiry on Getting a Canva Account. Keywords: downtime, upload, Canva, Zapier, tech team, platform status.
+    `;
+    
+    // --- API Setup Functions ---
+
+    /**
+     * Retries a fetch request with exponential backoff.
+     */
+    async function fetchWithExponentialBackoff(url, options, maxRetries = 5, delay = 1000) {
+        for (let i = 0; i < maxRetries; i++) {
+            try {
+                const response = await fetch(url, options);
+                if (response.status !== 429) { // Not too many requests
+                    return response;
+                }
+            } catch (error) {
+                if (i === maxRetries - 1) throw error;
+            }
+            await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)));
+        }
+        throw new Error('Maximum retry attempts exceeded.');
+    }
+
+    /**
+     * Core Gemini LLM feature: Generates the full response draft.
+     */
+    window.generateResponse = async function() {
+        // Clear previous outputs
+        outputCard.classList.add('hidden');
+        errorCard.classList.add('hidden');
+        responseText.textContent = '';
+        sourcesList.innerHTML = '';
+        errorMessage.textContent = '';
+
+
+        const incomingEmail = document.getElementById('incomingEmail').value.trim();
+        
+        if (!incomingEmail) {
+            errorMessage.textContent = "Please paste the Incoming Email/Request to generate a response.";
+            errorCard.classList.remove('hidden');
+            return;
+        }
+
+        // Prepare UI for loading state
+        generateButton.classList.add('hidden');
+        loadingIndicator.classList.remove('hidden');
+
+        // --- 1. GENERATE MAIN RESPONSE ---
+
+        const systemPrompt = `You are a Creative or Team Coordinator for Design Pickle. Your goal is to draft a professional, helpful, and on-brand email response to the customer. 
+        
+        Your task is to analyze the customer's request, automatically infer the necessary action (e.g., provide update, set expectations, request clarification, handle out-of-scope request, etc.), and generate the complete response. The response MUST be based ONLY on the embedded policies provided below.
+
+        Mandatory Guidelines:
+        1. Tone: Maintain a friendly, supportive, and professional tone. Always set clear expectations.
+        2. Content: The response MUST incorporate and follow the policies and templates provided in the 'Design Pickle Canned Responses and Policies' context.
+        3. Structure: Start with a professional greeting (e.g., 'Hi [Customer],') and end with a positive closing (e.g., 'Have a great day ahead!').
+
+        Design Pickle Canned Responses and Policies for In-Context Grounding:
+        ${pdfContent}
+        `;
+
+        const userQuery = `
+            Customer's Incoming Email/Request:
+            ---
+            ${incomingEmail}
+            ---
+            
+            Analyze the request and generate the complete, appropriate draft response.
+        `;
+
+        const payload = {
+            contents: [{ parts: [{ text: userQuery }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            config: {
+                temperature: 0.3
+            }
+        };
+        
+        let generatedText = null;
+
+        try {
+            const response = await fetchWithExponentialBackoff(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+
+            if (!candidate || !candidate.content?.parts?.[0]?.text) throw new Error("Received an empty response from the API.");
+
+            // 1. Extract the generated text
+            generatedText = candidate.content.parts[0].text;
+            responseText.textContent = generatedText;
+
+            // 2. Clear sources display (only showing PDF reliance now)
+            sourcesList.innerHTML = '';
+            const listItem = document.createElement('li');
+            listItem.className = 'citation text-xs italic';
+            listItem.textContent = "Response based on embedded internal policies (PDF).";
+            sourcesList.appendChild(listItem);
+            
+            outputCard.classList.remove('hidden');
+
+
+        } catch (error) {
+            console.error("API Error:", error);
+            // Revert error message to the original environment error hint
+            errorMessage.textContent = `Failed to generate response. Please ensure your network allows access to the Gemini API (Status: 403 or blocked).`;
+            errorCard.classList.remove('hidden');
+        } finally {
+            loadingIndicator.classList.add('hidden');
+            generateButton.classList.remove('hidden');
+        }
+    }
+
+    /**
+     * Copies the generated response text to the clipboard.
+     */
+    window.copyResponse = function() {
+        const textToCopy = responseText.textContent;
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            // Provide visual feedback (temporary button text change)
+            const copyButton = document.querySelector('#outputCard button');
+            copyButton.textContent = 'Copied!';
+            setTimeout(() => {
+                copyButton.textContent = 'Copy to Clipboard';
+            }, 1500);
+        } catch (err) {
+            console.error('Could not copy text: ', err);
+            // Fallback for older browsers or restricted environments
+            alert("Could not copy text. Please manually select and copy the generated response.");
+        }
+        document.body.removeChild(textarea);
+    }
+</script>
+
+</body>
+</html>
